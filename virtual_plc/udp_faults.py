@@ -2,7 +2,8 @@
 
 Separate from TCP FaultPlan: no close/reset/partial_send/stream semantics.
 The command has run before the reply is dropped, delayed, duplicated,
-truncated or corrupted; every action affects delivery of one reply only.
+truncated, corrupted or reordered. Reorder holds one reply until a later
+reply to the same peer address, or a deadline.
 """
 from copy import deepcopy
 import ipaddress
@@ -10,11 +11,14 @@ import threading
 
 from .faults import _copy_steps, _integer, _load_steps, _seconds
 
+MAX_HELD_REPLIES = 64
+
 # Action type -> (required, optional) parameter names; also drives `virtual-plc guide faults`.
 UDP_ACTION_FIELDS = {
     "drop": (set(), set()), "delay": ({"seconds"}, set()),
     "duplicate": (set(), set()), "truncate": ({"n"}, set()),
     "corrupt_header": (set(), {"offset", "xor"}),
+    "reorder": (set(), {"hold_seconds"}),
 }
 
 
@@ -51,6 +55,11 @@ def _validate(step):
         # Same bounds as the TCP action (offsets shared by every 3E/4E response header).
         _integer(action.setdefault("offset", 0), 0, 8)
         _integer(action.setdefault("xor", 1), 1, 255)
+    elif kind == "reorder":
+        seconds = action.setdefault("hold_seconds", 1.0)
+        if (isinstance(seconds, bool) or not isinstance(seconds, (int, float))
+                or not 0 < seconds <= 60):
+            raise ValueError("hold_seconds must be in (0, 60]")
 
 
 def datagrams(response, action):
@@ -64,7 +73,7 @@ def datagrams(response, action):
         changed = bytearray(response)
         changed[action["offset"]] ^= action["xor"]
         return [bytes(changed)]
-    return [response]  # delay, no action, or an offset past a short (e.g. 1E) reply
+    return [response]  # delay, reorder at capacity, no action, or offset past a short reply
 
 
 class UdpFaultPlan:

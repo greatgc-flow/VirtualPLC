@@ -196,6 +196,7 @@ before binding; the CLI exits 2):
 | `duplicate` | None | Send the same response datagram twice; the request ran once |
 | `truncate` | `n` >= 1 | Send one datagram holding only the first n bytes; lengths are not fixed |
 | `corrupt_header` | Optional `offset` (0..8, default 0), `xor` (1..255, default 1) | Flip selected bits in one byte of the response datagram |
+| `reorder` | Optional `hold_seconds` (0 < s <= 60, default 1) | Hold a reply until a later reply to the same peer or until its deadline |
 
 Every action occurs AFTER the original dispatch and after response_hook,
 and operates on the hook's returned bytes; a write may have committed even
@@ -217,9 +218,21 @@ other UDP listeners.
   response header). A datagram shorter than offset+1 bytes (for example a
   2-byte binary 1E reply, or a short hook result) is sent unchanged; the use
   is still consumed.
+- `reorder` holds the hook's returned bytes unchanged, with room for one
+  reply per peer address (IP and port) and 64 replies per listener. If the
+  peer already has a held reply or the listener is full, the action is
+  consumed and the current reply is sent normally. The worker sends any
+  held reply to that peer after all sends for the later reply, including
+  both copies under `duplicate`. A `drop` skips this release, as does a
+  delay cancelled by stop. Without a later reply, the worker holds the
+  datagram for at least `hold_seconds` and sends it alone, normally within
+  about one 0.1 s receive poll of the deadline, or later if the worker is
+  inside a `delay`. All successful and failed sends count toward `sent`
+  and `send_errors` respectively. Stop discards held replies and restart
+  starts empty. The plan still advances `nth` and consumes matching `times`
+  once per response, and `match.peer` still matches only the IP.
 
-No retransmission, streaming, request-side fault, reorder, authentication
+No retransmission, streaming, request-side fault, authentication
 or timing guarantee is implied. Whether the two `duplicate` datagrams, or any
 datagram, arrive and in which order is up to the network; loopback tests
-only observe the send order. Reorder is backlog issue #106 (see
-[DESIGN](DESIGN.md)). No actual PLC or production network should be used.
+only observe the send order. No actual PLC or production network should be used.

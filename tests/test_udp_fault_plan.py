@@ -32,7 +32,6 @@ def recv_udp(sock, frame, target):
     None, {}, ({"action": {"type": "drop"}},),
     [{"action": {"type": "rst"}}],
     [{"action": {"type": "partial_send", "chunks": [1]}}],
-    [{"action": {"type": "reorder"}}],
     [{"action": {"type": "bad_end_code", "code": 1}}],
     [{"action": {"type": ["drop"]}}],
     [{"action": {"type": "duplicate", "count": 2}}],
@@ -256,7 +255,9 @@ def test_udp_plan_new_actions_validate_and_fill_defaults():
 
 def test_udp_action_fields_are_the_schema_source():
     from virtual_plc.udp_faults import UDP_ACTION_FIELDS
-    assert set(UDP_ACTION_FIELDS) == {"drop", "delay", "duplicate", "truncate", "corrupt_header"}
+    assert set(UDP_ACTION_FIELDS) == {
+        "drop", "delay", "duplicate", "truncate", "corrupt_header", "reorder",
+    }
 
 
 def test_udp_duplicate_sends_same_reply_twice_for_one_execution():
@@ -328,7 +329,7 @@ def test_udp_fault_cli_rejects_invalid_new_action_before_bind(tmp_path, monkeypa
 
     monkeypatch.setattr(cli, "Server", forbidden)
     for action in ({"type": "truncate", "n": 0}, {"type": "corrupt_header", "offset": 9},
-                   {"type": "reorder"}):
+                   {"type": "reorder", "hold_seconds": 0}):
         bad = tmp_path / "bad.json"
         bad.write_text(json.dumps({"steps": [{"action": action}]}), encoding="utf-8")
         with pytest.raises(SystemExit) as error:

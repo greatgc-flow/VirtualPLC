@@ -351,7 +351,8 @@ def _udp_actions():
     names = ", ".join(_signature(kind, *fields) for kind, fields in UDP_ACTION_FIELDS.items())
     return (f"UDP actions (--udp-fault-plan): {names}.\n"
             "  duplicate sends the same reply datagram twice for one execution; truncate needs n >= 1;\n"
-            "  corrupt_header takes offset 0..8 and xor 1..255, and leaves a shorter reply unchanged.")
+            "  corrupt_header takes offset 0..8 and xor 1..255, and leaves a shorter reply unchanged.\n"
+            "  reorder holds one reply per peer address until a later reply or hold_seconds (default 1).")
 
 
 def _memory(parser):

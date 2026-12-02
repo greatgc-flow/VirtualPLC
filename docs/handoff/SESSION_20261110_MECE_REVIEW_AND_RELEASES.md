@@ -128,10 +128,11 @@ Dates are UTC release dates (GitHub `publishedAt`); the session ran into 2026-11
 | 0.11.3 | 2026-11-11 | v0.11.2 audit fixes: non-string `host` raises ValueError, active docs cite only open issues (closure test), session record PR list |
 | 0.11.4 | 2026-11-18 | Audit recommendations: ValueError for non-iterable write values and unknown `check` unit / `clear` mode; #13 closed, reorder moved to backlog #106 |
 | 0.11.5 | 2026-12-02 | `write_atomic` keeps a TypeError raised while iterating values (#108) |
+| 0.12.0 | 2026-12-02 | UDP `reorder` fault action; #106 closed |
 
 ### 5.2 Pull requests
 
-#86 (0.8.0), #87, #89, #90 (0.9.0), #91 (0.9.1), #92, #93, #94, #96 (0.10.0), #97 (session record), #98, #99 (0.11.0), #100, #101 (0.11.1), #102 (final audit fixes), #103 (0.11.2), #104 (v0.11.2 audit fixes and 0.11.3), #105 (session record §7), #107 (0.11.4), #108 (write_atomic fix), #109 (0.11.5).
+#86 (0.8.0), #87, #89, #90 (0.9.0), #91 (0.9.1), #92, #93, #94, #96 (0.10.0), #97 (session record), #98, #99 (0.11.0), #100, #101 (0.11.1), #102 (final audit fixes), #103 (0.11.2), #104 (v0.11.2 audit fixes and 0.11.3), #105 (session record §7), #107 (0.11.4), #108 (write_atomic fix), #109 (0.11.5), #110 (0.12.0).
 
 Convention: a release PR carries its version in parentheses, `#N (X.Y.Z)`. The closure test `test_session_record_pr_list_covers_every_release_row` requires every §5.1 version to appear this way.
 
@@ -142,10 +143,10 @@ Convention: a release PR carries its version in parentheses, `#N (X.Y.Z)`. The c
 - peerhub [#345](https://github.com/greatgc-flow/peerhub/issues/345) — guide: review-loop best practices
 - VirtualPLC [#95](https://github.com/greatgc-flow/VirtualPLC/issues/95) — UDP review follow-ups
 - VirtualPLC [#78 comment](https://github.com/greatgc-flow/VirtualPLC/issues/78) — keyword-only API design
+- VirtualPLC #106 — UDP reorder, split from #13 and closed in 0.12.0.
 
 ### 5.4 Open items
 
-- #106: UDP reorder action (backlog, split from #13 on 2026-11-18; #13 closed).
 - #78: 1.0 enforcement (add `*`, remove the shim).
 - §6 peer-instruction diet (R7).
 
@@ -192,7 +193,8 @@ replace the version and commit):
   runs the full suite).
 - Grid: rows P1–P7 × columns Q1–Q6 (§2.1), closure checks C1–C8, materiality
   rule (§2.2). Out of scope but must be documented as open: #78 (1.0
-  enforcement), #106 (UDP reorder), #2, #5, #68, #69 (external evidence).
+  enforcement), #2, #5, #68, #69 (external evidence). UDP reorder (#106)
+  was outside that review's scope and closed in 0.12.0.
 - Output (≤ 600 words): 42-cell table, C1–C8 verdicts, overall average,
   numbered material findings (cell, evidence, repro, exact fix) or "none",
   out-of-scope confirmation, recommendations without deduction.

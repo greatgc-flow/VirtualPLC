@@ -5,6 +5,7 @@ import ipaddress
 import logging
 import sys
 import threading
+import time
 
 from . import faults
 from ._compat import warn_positional
@@ -13,7 +14,7 @@ from .commands import CPU_STATES, dispatch
 from .ethernet import EthernetSettings
 from .memory import CellCapExceeded, Memory, valid_span
 from .one_e import frame_size_1e, dispatch_1e, _command_and_wire
-from .udp_faults import UdpFaultPlan, datagrams
+from .udp_faults import MAX_HELD_REPLIES, UdpFaultPlan, datagrams
 from .udp_rate_limit import UdpRateLimiter, validate as _validate_udp_rate_limit
 from .profiles import PROFILES
 
@@ -524,8 +525,26 @@ class Server:
 
     def _udp_loop(self, listener):
         """UDP socket lifecycle: receive, validate, respond, or drop one datagram."""
+        def send(datagram, peer):
+            try:
+                listener.sendto(datagram, peer)
+            except OSError as error:
+                self._count_udp("send_errors")
+                self._log("UDP drop: %s", error)
+            else:
+                self._count_udp("sent")
+
+        held = {}
         resets_logged = False
         while not self._stopping.is_set():
+            if held:
+                now = time.monotonic()
+                for address, (datagram, deadline) in tuple(held.items()):
+                    if deadline <= now:
+                        if self._stopping.is_set():
+                            return
+                        del held[address]
+                        send(datagram, address)
             try:
                 # Receive the full OS datagram before enforcing our smaller cap:
                 # Winsock raises WSAEMSGSIZE on an undersized recvfrom buffer.
@@ -586,22 +605,23 @@ class Server:
                                else decode_request(packet).command)
                     action = self._udp_fault_plan.select(command, peer=peer[0])
                     if action is not None:
-                        if action["type"] == "drop":
+                        kind = action["type"]
+                        if kind == "drop":
                             self._count_udp("fault_dropped")
                             continue
-                        if action["type"] == "delay" and self._stopping.wait(action["seconds"]):
+                        if kind == "delay" and self._stopping.wait(action["seconds"]):
                             continue  # stop() cancels an outstanding delay
+                        if kind == "reorder" and peer not in held and len(held) < MAX_HELD_REPLIES:
+                            held[peer] = (bytes(response), time.monotonic() + action["hold_seconds"])
+                            continue
                 # One execution; duplicate sends two datagrams, each counted on its own.
                 for datagram in datagrams(response, action):
                     if self._stopping.is_set():
                         break
-                    try:
-                        listener.sendto(datagram, peer)
-                    except OSError as error:
-                        self._count_udp("send_errors")
-                        self._log("UDP drop: %s", error)
-                    else:
-                        self._count_udp("sent")
+                    send(datagram, peer)
+                if peer in held and not self._stopping.is_set():
+                    datagram, _ = held.pop(peer)
+                    send(datagram, peer)
             except Exception as error:
                 print(f"UDP worker: {type(error).__name__}: {error}", file=sys.stderr, flush=True)
 
