@@ -1,7 +1,7 @@
 # VirtualPLC — Project Handoff
 
 ## Current state
-- Released version: v0.11.4 (2026-11-18); previous v0.11.3 (2026-11-11). Release dates are UTC (GitHub `publishedAt`).
+- Released version: v0.11.5 (2026-12-02); previous v0.11.4 (2026-11-18). Release dates are UTC (GitHub `publishedAt`).
 - Upstream client oracle pin: `pymcprotocol==0.3.0` (`requirements-dev.txt`).
 - Governance tracker #54 closed (rulesets active: branch 26796594, tag 26796603; see [gates](governance/BRANCH_RELEASE_GATES_20261102.md)); #7 closed. Rebase each PR onto main and get fresh required checks before merging (strict=false).
 - Open issues: #2, #5, #68, #69 (blocked on vendor/physical evidence), #106 (UDP reorder backlog, split from #13), #25 (handoff), #78 (keyword-only API, 1.0; design comment posted).
@@ -9,6 +9,13 @@
 - Release gate: tag only a main commit whose `ci.yml` push run succeeded (release.yml enforces it).
 - Active documentation SSOT: see [AGENTS.md](../AGENTS.md) and [README.md](../README.md).
 - Session record (requirements, design, process, scores, results) from 0.8.0 onward: [SESSION_20261110](handoff/SESSION_20261110_MECE_REVIEW_AND_RELEASES.md).
+
+## 2026-12-02 release 0.11.5 — release-note source
+
+Error-reporting fix in `Memory.write_atomic`.
+
+- Fixed: `Memory.write_atomic` no longer relabels a TypeError raised while consuming a values iterable (for example a generator that fails mid-way) as ValueError; of TypeErrors, only the one from a non-iterable `values` is converted to ValueError ([#108](https://github.com/greatgc-flow/VirtualPLC/pull/108)).
+- Docs: the session record documents the release PR annotation convention; CLIENT_COMPATIBILITY.md records that its client baseline was re-checked for this release (the client contract is unchanged).
 
 ## 2026-11-18 release 0.11.4 — release-note source
 
