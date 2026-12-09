@@ -34,7 +34,7 @@ the JY997D56001-K 1E examples (3.2 1E Frame, pp.43-45) show a 1-byte error
 code after `5BH` (binary `81H 5BH 10H`, ASCII `815B10`), while its
 troubleshooting table (pp.137-138) lists only 16-bit `Cxxx` codes and defines
 no 1-byte mapping; the simulator keeps the 16-bit code (binary little-endian,
-ASCII four hex characters) until a physical oracle settles it (issue #2).
+ASCII four hex characters) as unverified simulator policy.
 1E ASCII is the manual's **ASCII code (X,Y HEX)** variant (p.121): X/Y heads
 are hexadecimal like binary; the ASCII code (X,Y OCT) variant is not
 implemented and `Server(slmp_1e=True, ascii_numbering="fx5-octal")` is rejected.
@@ -234,7 +234,7 @@ See the [canonical CLI reference](../README.md#cli-reference),
   `960`, bit binary `7168`, bit ASCII `3584`; `QnA` allows word `480`, bit binary `3584`,
   bit ASCII `1792`. Zero or over-limit points return `C051` (`POINTS_OUT_OF_RANGE`) for
   word units or `C052` (`BIT_POINTS_OUT_OF_RANGE`) for bit units (SH-081257 3.5;
-  manual-derived, code assignment unverified, real-PLC verification still open in #2).
+  manual-derived, code assignment unverified, real-PLC verification remains unverified simulator policy).
   `max_points` defaults to `None` and acts as an optional additional batch cap
   (`min(manual_cap, max_points)` when set); direct `Memory` calls (`read_words`,
   `write_words`, `read_bits`, `write_bits`) are not capped. Direct writes validate
@@ -325,7 +325,7 @@ The existing server lock covers the whole request, including reads. Writes
 then apply in wire order (word section first), so later duplicate or overlapping
 entries overwrite earlier ones.
 
-Random-access point limits and `0xC053` / `0xC054` error codes follow `WIRE_CLASSES` in `virtual_plc/profiles.py` and the shared checks in `virtual_plc/commands.py` (see [Public API](#public-api) above). Check order for both binary and ASCII batch/random requests: complete count fields, zero total count, over-limit count, exact wire payload length (`C057`), then device/value/access/alignment (`C05C`) or device range (`C056`) checks (awaiting manual verification). Zero and over-limit counts take precedence even with short/extra payloads or bad devices: batch word/bit returns `C051`/`C052`, random word/bit returns `C054`/`C053`; the one exception is a zero random count followed by any data, which returns `C057` (the established binary rule, now on both wires). Incomplete fixed batch headers retain `C05C`; incomplete random count headers return `C057`. Malformed ASCII numeric fields (including non-hex values in an otherwise correctly sized request) retain `C05C`, rather than being blanket-remapped to `C057`. **Documented manual divergences (issue #2 physical oracle):** SH-081257 3.5 (p.453) lists `C050` for ASCII data that cannot be converted to binary and `C05A`/`C05B` (identical wording) for a device the module cannot read/write; the simulator returns `C05C` for non-hex ASCII fields and for unknown/wrong-wire-class 3E/4E device codes because the manual does not fix check order or choose between `C05A`/`C05B` (1E keeps `C05B`). CPU type read (`0101`) requires an empty payload; any non-empty payload returns `C057` on 3E/4E binary and ASCII. These are simulator policies, not verified physical PLC behavior. Dwords over bit devices span 32 packed points with 16-point head alignment. The client rejects 256 before
+Random-access point limits and `0xC053` / `0xC054` error codes follow `WIRE_CLASSES` in `virtual_plc/profiles.py` and the shared checks in `virtual_plc/commands.py` (see [Public API](#public-api) above). Check order for both binary and ASCII batch/random requests: complete count fields, zero total count, over-limit count, exact wire payload length (`C057`), then device/value/access/alignment (`C05C`) or device range (`C056`) checks (awaiting manual verification). Zero and over-limit counts take precedence even with short/extra payloads or bad devices: batch word/bit returns `C051`/`C052`, random word/bit returns `C054`/`C053`; the one exception is a zero random count followed by any data, which returns `C057` (the established binary rule, now on both wires). Incomplete fixed batch headers retain `C05C`; incomplete random count headers return `C057`. Malformed ASCII numeric fields (including non-hex values in an otherwise correctly sized request) retain `C05C`, rather than being blanket-remapped to `C057`. **Documented manual divergences:** SH-081257 3.5 (p.453) lists `C050` for ASCII data that cannot be converted to binary and `C05A`/`C05B` (identical wording) for a device the module cannot read/write; the simulator returns `C05C` for non-hex ASCII fields and for unknown/wrong-wire-class 3E/4E device codes because the manual does not fix check order or choose between `C05A`/`C05B` (1E keeps `C05B`). CPU type read (`0101`) requires an empty payload; any non-empty payload returns `C057` on 3E/4E binary and ASCII. These are simulator policies, not verified physical PLC behavior. Dwords over bit devices span 32 packed points with 16-point head alignment. The client rejects 256 before
 sending because a count field is only one byte. A valid raw count of 256 does
 not exist. Tests send over-limit and 256-entry frames and require rejection with
 no mutation.
@@ -617,7 +617,7 @@ and behavior have not been verified; the password is not network authentication.
 | C201 | WRONG_PASSWORD | memory | unverified |
 | C202 | INVALID_STATE | design | unverified |
 
-C200, C201 and C202 are not supported by manual SH-081257 3.5; C203/C204 are the documented remote-password codes; remap tracked in issue #5. Both remain
+C200, C201 and C202 are not supported by manual SH-081257 3.5; C203/C204 are the documented remote-password codes; remap remains unverified simulator policy. Both remain
 unverified; their implemented values are unchanged. Error metadata permits
 `source=manual|client|design|memory` and `status=verified|unverified`.
 

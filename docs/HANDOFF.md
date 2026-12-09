@@ -4,7 +4,7 @@
 - Released version: v0.12.0 (2026-12-02); previous v0.11.5 (2026-12-02). Release dates are UTC (GitHub `publishedAt`).
 - Upstream client oracle pin: `pymcprotocol==0.3.0` (`requirements-dev.txt`).
 - Governance tracker #54 closed (rulesets active: branch 26796594, tag 26796603; see [gates](governance/BRANCH_RELEASE_GATES_20261102.md)); #7 closed. Rebase each PR onto main and get fresh required checks before merging (strict=false).
-- Open issues: #2, #5, #68, #69 (blocked on vendor/physical evidence), #25 (handoff), #78 (keyword-only API, 1.0; design comment posted).
+- Open issues: #25 (handoff), #78 (keyword-only API, 1.0; design comment posted).
 - Ruleset 26796594 requires 11 checks (build + Ubuntu/Windows 3.10–3.14) since 2026-11-09; `test-macos` is informational.
 - Release gate: tag only a main commit whose `ci.yml` push run succeeded (release.yml enforces it).
 - Active documentation SSOT: see [AGENTS.md](../AGENTS.md) and [README.md](../README.md).
