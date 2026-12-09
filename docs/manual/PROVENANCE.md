@@ -1,4 +1,4 @@
-# Manual cross-check (issue #2)
+# Manual cross-check
 
 Source: MELSEC Communication Protocol Reference Manual, SH-080008, revision AB (RJ71C24 edition; also covers QJ71C24N/LJ71C24).
 URL: https://dl.mitsubishielectric.com/dl/fa/document/manual/plc/sh080008/sh080008ab.pdf (fetched 2026-10-30)
@@ -23,19 +23,19 @@ Section: 3.5 List of Error Codes (p.447+; C050H-C05DH on p.453, C2xxH on pp.458-
 
 | Code | Manual meaning | Simulator today |
 |---|---|---|
-| C050H | ASCII data that cannot be converted to binary | not used; non-hex ASCII fields return C05C (documented divergence, issue #2) |
+| C050H | ASCII data that cannot be converted to binary | not used; non-hex ASCII fields return C05C (documented divergence) |
 | C051H | word read/write points out of range; long-counter write points not in two-word units | `POINTS_OUT_OF_RANGE` (`0xC051`), including odd-word batch writes to LCN; see `virtual_plc/commands.py` (`EndCode`) and [BEHAVIOR.md](../BEHAVIOR.md#public-api) |
 | C052H / C053H / C054H | bit points / random bit points / random word-dword points out of range | `BIT_POINTS_OUT_OF_RANGE` (`0xC052`), `RANDOM_BIT_POINTS_OUT_OF_RANGE` (`0xC053`), `RANDOM_POINTS_OUT_OF_RANGE` (`0xC054`); see `virtual_plc/commands.py` (`EndCode`) and [BEHAVIOR.md](../BEHAVIOR.md#public-api) |
 | C056H | read/write exceeds largest address | ADDRESS_OUT_OF_RANGE (ok) |
 | C057H | request data length does not match number of data in text | applied: DATA_LENGTH_MISMATCH (0xC057) |
 | C058H | request data length after ASCII/binary conversion mismatch | not used |
 | C059H | command/subcommand incorrect or unsupported | UNSUPPORTED_COMMAND (ok) |
-| C05AH / C05BH | cannot read/write the specified device | not used in 3E/4E: unknown device codes return C05C (documented divergence, issue #2; manual does not choose C05A vs C05B); `0xC05B` used in 1E `virtual_plc/one_e.py` |
+| C05AH / C05BH | cannot read/write the specified device | not used in 3E/4E: unknown device codes return C05C (documented divergence; manual does not choose C05A vs C05B); `0xC05B` used in 1E `virtual_plc/one_e.py` |
 | C05CH | request data incorrect | REQUEST_DATA_ERROR (ok) |
 | C061H | request message with no-response command sent to another network | applied: remapped data-length mismatch to C057 |
-| C202H | remote password could not be unlocked on another station | simulator uses C202 as INVALID_STATE (not supported by manual SH-081257 3.5; remap tracked in issue #5) |
-| C203H | error checking the remote password | documented remote-password error code; simulator uses C200/C201 (remap tracked in issue #5) |
-| C204H | lock request from a different device than the unlock requester | documented remote-password lock code (remap tracked in issue #5) |
-| C200H / C201H | listed with SLMPSND dedicated-instruction failure (layout ambiguous) | simulator: LOCKED / WRONG_PASSWORD (not supported by manual SH-081257 3.5; C203/C204 are the documented remote-password codes; remap tracked in issue #5) |
+| C202H | remote password could not be unlocked on another station | simulator uses C202 as INVALID_STATE (not supported by manual SH-081257 3.5; remap remains unverified simulator policy) |
+| C203H | error checking the remote password | documented remote-password error code; simulator uses C200/C201 (remap remains unverified simulator policy) |
+| C204H | lock request from a different device than the unlock requester | documented remote-password lock code (remap remains unverified simulator policy) |
+| C200H / C201H | listed with SLMPSND dedicated-instruction failure (layout ambiguous) | simulator: LOCKED / WRONG_PASSWORD (not supported by manual SH-081257 3.5; C203/C204 are the documented remote-password codes; remap remains unverified simulator policy) |
 
-Note (review 2026-10-30, extended 2026-11-10 to C056/C057/C059/C05C, all on printed p.453): `source: manual` for `C051..C054`, `C056`, `C057`, `C059` and `C05C` in `virtual_plc/commands.py` means the code list is from SH-081257; the path-to-code assignment and non-Q/iQ-R profile inheritance remain design policy (unverified, issue #2).
+Note (review 2026-10-30, extended 2026-11-10 to C056/C057/C059/C05C, all on printed p.453): `source: manual` for `C051..C054`, `C056`, `C057`, `C059` and `C05C` in `virtual_plc/commands.py` means the code list is from SH-081257; the path-to-code assignment and non-Q/iQ-R profile inheritance remain unverified simulator policy.

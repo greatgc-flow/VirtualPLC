@@ -198,8 +198,7 @@ This follows [VerySimpleGuide](https://github.com/greatgc-flow/VerySimpleGuide):
 small interfaces, one source of truth, no invented unknown vendor defaults.
 Only model-selected binary/ASCII wire mode and RUN-write policy are simulated;
 OS network-stack and manufacturer timers are reference-only. Legacy Q mode and
-socket `idle_timeout` are not modified. The broader fidelity backlog is tracked
-in [#68](https://github.com/greatgc-flow/VirtualPLC/issues/68) and [#69](https://github.com/greatgc-flow/VirtualPLC/issues/69).
+socket `idle_timeout` are not modified. The broader fidelity questions remain unverified simulator policy.
 **One independent PLC per OS process**; multiple listeners within that
 process share one PLC state.
 
@@ -450,7 +449,7 @@ both wires; see the check order and malformed-field exceptions in BEHAVIOR.md.
 0xC200 LOCKED and 0xC201 WRONG_PASSWORD (`source: memory`,
 `status: unverified`), and 0xC202 INVALID_STATE (`source: design`,
 `status: unverified`). Bad M5 payload lengths use C057; invalid fields use C05C.
-C200, C201 and C202 are not supported by manual SH-081257 3.5; C203/C204 are the documented remote-password codes; remap tracked in issue #5. Their meanings and classifications are unverified simulator policies.
+C200, C201 and C202 are not supported by manual SH-081257 3.5; C203/C204 are the documented remote-password codes; remap remains unverified simulator policy. Their meanings and classifications are unverified simulator policies.
 See [control behavior](BEHAVIOR.md) for the state table and server-wide, control-only
 lock gating (vendor comparison unverified). Initial/transition SD203 values are
 STOP=0, RUN=1, PAUSE=2 (unverified). Default latch ranges cover L; clearing
@@ -458,7 +457,7 @@ never touches SM/SD, apart from the explicit SD203 state mirror on transitions.
 
 ## 8. Open items
 
-Canonical simulator policies and unverified vendor behaviors live in `virtual-plc guide divergences` (`DIVERGENCES` in `virtual_plc/guide.py`). Evidence-blocked issues: [#68](https://github.com/greatgc-flow/VirtualPLC/issues/68) covers the R04CPU built-in Ethernet manual-revision clause comparison (SH-081257 AD->AG, SH-082488 E->I; fields stay reference-only until both original PDFs are diffed clause by clause); [#69](https://github.com/greatgc-flow/VirtualPLC/issues/69) covers SLMP 1E vendor/firmware fidelity (1E error mapping, UDP 13H/14H denial and disconnect ownership, FX5 firmware and presets) and needs authorized FX5 bench captures compared with `python -m virtual_plc.oracle`. Remaining open design items: SM/SD per-range read-only enforcement, real-PLC unaligned bit-head word reads, bit-device dword views, and the keyword-only API (#78; plan below). Test environment gap: POSIX-only socket behaviour (e.g. `socket.socketpair()` is AF_UNIX on Linux, AF_INET on Windows) is caught only by Linux CI when developing on Windows hosts; no local WSL run is required. See [FX5 1E/3E frame distinction and limits](research/FX5_SLMP_FRAME_SCOPE_20261031.md) and [BEHAVIOR.md](BEHAVIOR.md#slmp-1e-transport-opt-in). Resolved: #13 narrowed scope point 2, opt-in per-source-IP UDP token bucket (`Server(udp_rate_limit=(requests, per_seconds))` / `--udp-rate-limit N/SECONDS`; dropped before parse and the request lock, `rate_limited` metric, 1024-peer LRU cap, `-v` logs the first drop per IP then at most one summary per IP per 10 s (#95); see [BEHAVIOR.md](BEHAVIOR.md#udp-rate-limit-opt-in)); #79 optional stored-cell cap (`Memory(max_cells=N)` / `--max-cells N`; opt-in, only new points count, whole-request check, C056; see [BEHAVIOR.md](BEHAVIOR.md#public-api)).
+Canonical simulator policies and unverified vendor behaviors live in `virtual-plc guide divergences` (`DIVERGENCES` in `virtual_plc/guide.py`). The R04CPU built-in Ethernet manual-revision clause comparison (SH-081257 AD->AG, SH-082488 E->I; fields stay reference-only until both original PDFs are diffed clause by clause) and SLMP 1E vendor/firmware fidelity (1E error mapping, UDP 13H/14H denial and disconnect ownership, FX5 firmware and presets) remain unverified simulator policies. Remaining open design items: SM/SD per-range read-only enforcement, real-PLC unaligned bit-head word reads, bit-device dword views, and the keyword-only API (#78; plan below). Test environment gap: POSIX-only socket behaviour (e.g. `socket.socketpair()` is AF_UNIX on Linux, AF_INET on Windows) is caught only by Linux CI when developing on Windows hosts; no local WSL run is required. See [FX5 1E/3E frame distinction and limits](research/FX5_SLMP_FRAME_SCOPE_20261031.md) and [BEHAVIOR.md](BEHAVIOR.md#slmp-1e-transport-opt-in). Resolved: #13 narrowed scope point 2, opt-in per-source-IP UDP token bucket (`Server(udp_rate_limit=(requests, per_seconds))` / `--udp-rate-limit N/SECONDS`; dropped before parse and the request lock, `rate_limited` metric, 1024-peer LRU cap, `-v` logs the first drop per IP then at most one summary per IP per 10 s (#95); see [BEHAVIOR.md](BEHAVIOR.md#udp-rate-limit-opt-in)); #79 optional stored-cell cap (`Memory(max_cells=N)` / `--max-cells N`; opt-in, only new points count, whole-request check, C056; see [BEHAVIOR.md](BEHAVIOR.md#public-api)).
 
 ### Keyword-only API (#78): 0.11.0 deprecation, 1.0 enforcement
 
@@ -553,11 +552,11 @@ collapse embedded newlines. Unknown guide topics list available topics, exit 2.
 
 ## 13. Unverified / deferred
 
-Canonical simulator divergences live in `virtual-plc guide divergences` (`DIVERGENCES` in `virtual_plc/guide.py`), and manual cross-check provenance is in [docs/manual/PROVENANCE.md](manual/PROVENANCE.md) (remote-password `C200..C202` vs `C203/C204` remap in #5). Additional pinned/manual items awaiting physical PLC verification:
+Canonical simulator divergences live in `virtual-plc guide divergences` (`DIVERGENCES` in `virtual_plc/guide.py`), and manual cross-check provenance is in [docs/manual/PROVENANCE.md](manual/PROVENANCE.md) (remote-password `C200..C202` vs `C203/C204` remap). Additional pinned/manual items remain unverified simulator policy:
 
 - **0xC057 vs 0xC05C on length mismatch**: which end code a real PLC returns is unverified. Malformed echo lengths return C057 on both wires (2026-11-10).
-- **C050 / C05A / C05B vs C05C (issue #2)**: SH-081257 3.5 (p.453) lists C050 for non-convertible ASCII data and C05A/C05B (identical text) for unreadable/unwritable devices; 3E/4E keeps C05C for non-hex ASCII fields and unknown device codes until a physical oracle fixes check order and the C05A/C05B choice.
-- **1E error-code width (issue #2)**: JY997D56001-K pp.43-45 examples show a 1-byte error code after `5BH`; pp.137-138 list only 16-bit codes with no 1-byte mapping. The simulator keeps the 16-bit code.
+- **C050 / C05A / C05B vs C05C**: SH-081257 3.5 (p.453) lists C050 for non-convertible ASCII data and C05A/C05B (identical text) for unreadable/unwritable devices; 3E/4E keeps C05C for non-hex ASCII fields and unknown device codes as unverified simulator policy.
+- **1E error-code width**: JY997D56001-K pp.43-45 examples show a 1-byte error code after `5BH`; pp.137-138 list only 16-bit codes with no 1-byte mapping. The simulator keeps the 16-bit code as unverified simulator policy.
 - **Error information and bad_end_code frame shape**: abnormal responses (and `bad_end_code` with code != 0) append error information per SH-080008 5.2/5.3 (route, command, subcommand; response data dropped; length field = end code + error info; manual-derived). Other-station routing and real-PLC no-error-info cases remain unverified.
 - **Echo (0x0619) payload and Remote STOP (0x1002) mode**: echo accepts 0-9, A-F, a-f (`0xC05C` otherwise, case unverified); STOP accepts mode 1 only (`0xC05C` otherwise); both pinned by `tests/test_pinned_behavior.py`.
 
@@ -580,7 +579,7 @@ The preflight rejects invalid values, leaves omitted factory
 configuration UNKNOWN, never certifies recovery for a recommended
 choice, and has no physical-hardware side effects. The related
 [RnCPU documentation](research/RNCPU_REMOTE_OPENING_SAFETY_20261101.md)
-and issues #2 and #68 define the pending CPU/firmware/timer oracle gates.
+records the unverified CPU/firmware/timer oracle questions.
 Do not share RJ71EN71 network-module defaults without direct evidence.
 
 ### 2026-11-01 R04CPU built-in A038H reference validator

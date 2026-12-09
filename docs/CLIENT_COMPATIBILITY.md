@@ -6,9 +6,7 @@ The client contract below is unchanged since then: the tested client is still Py
 This is the **single version-specific contract** for interpreting client-facing
 examples and regressions. It does not claim that a physical Mitsubishi PLC
 implements any simulator-only policy. See [BEHAVIOR](BEHAVIOR.md),
-[DESIGN](DESIGN.md), [manual provenance](manual/PROVENANCE.md), and issues
-[#2](https://github.com/greatgc-flow/VirtualPLC/issues/2) /
-[#5](https://github.com/greatgc-flow/VirtualPLC/issues/5).
+[DESIGN](DESIGN.md), and [manual provenance](manual/PROVENANCE.md).
 
 | Target | Exact reference | Evidence in VirtualPLC | Claim |
 | --- | --- | --- | --- |
